@@ -1,0 +1,139 @@
+<title>配音盲聽</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* 版面：單欄試聽清單，像錄音室的試音單——每位候選一張卡、代號醒目、兩段音檔、一個選擇鈕；最後是可複製的選擇結果 */
+:root {
+  --bg: #f4f6f5; --surface: #ffffff; --ink: #1d2725; --muted: #5d6b68; --line: #d8dfdd;
+  --accent: #1f6f63; --accent-ink: #ffffff; --picked: #e3f1ee;
+  --font-body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #131917; --surface: #1b2321; --ink: #e6ecea; --muted: #9aa8a5; --line: #2e3a37;
+  --accent: #5cc2b1; --accent-ink: #0e1614; --picked: #1f3330; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #131917; --surface: #1b2321; --ink: #e6ecea; --muted: #9aa8a5; --line: #2e3a37;
+  --accent: #5cc2b1; --accent-ink: #0e1614; --picked: #1f3330; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.65; }
+.wrap { max-width: 720px; margin: 0 auto; padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 28px; }
+h1 { font-size: 1.6rem; line-height: 1.3; margin: 0; text-wrap: balance; }
+h2 { font-size: 1.15rem; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+.lede { color: var(--muted); max-width: 62ch; }
+.eyebrow { font-family: var(--font-mono); font-size: .78rem; letter-spacing: .08em; color: var(--accent); text-transform: uppercase; }
+section { display: grid; gap: 14px; }
+.listen { display: grid; gap: 6px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.listen ul { margin: 0; padding-left: 1.2em; display: grid; gap: 2px; }
+.readings { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.readings th, .readings td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+.readings th { color: var(--muted); font-weight: 500; }
+.readings .zy { font-family: var(--font-body); font-weight: 700; color: var(--accent); }
+.tablebox { overflow-x: auto; }
+.cands { display: grid; gap: 12px; }
+.cand { display: grid; gap: 10px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.cand.is-picked { border-color: var(--accent); background: var(--picked); }
+.cand header { display: flex; align-items: center; gap: 10px; }
+.tag { font-family: var(--font-mono); font-weight: 600; font-size: 1.05rem; width: 2rem; height: 2rem; display: grid; place-items: center;
+  border-radius: 6px; background: var(--ink); color: var(--bg); }
+.who { font-weight: 700; }
+.clip { display: grid; grid-template-columns: 5.5em minmax(0, 1fr); align-items: center; gap: 10px; }
+.cue { font-size: .9rem; color: var(--muted); }
+audio { width: 100%; max-width: 100%; height: 40px; }
+.pick { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; cursor: pointer; width: fit-content; }
+.pick input { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); }
+.result { display: grid; gap: 10px; padding: 16px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
+textarea { width: 100%; box-sizing: border-box; min-height: 4.5em; font: inherit; color: var(--ink); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+pre#summary { margin: 0; white-space: pre-wrap; font-family: var(--font-body); background: var(--bg); border-radius: 8px; padding: 10px 12px; }
+button { font: inherit; font-weight: 700; border: 0; border-radius: 8px; padding: 10px 16px; background: var(--accent); color: var(--accent-ink); cursor: pointer; width: fit-content; }
+button:focus-visible, .pick input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.note { font-size: .88rem; color: var(--muted); }
+@media (max-width: 480px) { .clip { grid-template-columns: 1fr; gap: 4px; } }
+</style>
+
+<main class="wrap">
+  <header style="display:grid;gap:8px">
+    <span class="eyebrow">短片「媽，這次我陪妳去檢查」</span>
+    <h1>配音盲聽第三輪：年輕、沒有口音的聲音</h1>
+    <p class="lede">這一輪換成大陸模型裡年輕、標準、沒有地方口音的女聲，挑語氣平順、捲舌輕的。每位都隱去模型名稱，只標代號。選好後按最下面的「複製結果」貼回對話。</p>
+  </header>
+
+  <section class="listen" aria-label="聽的時候注意">
+    <h2>聽的時候注意</h2>
+    <ul>
+      <li>捲舌輕不輕：「說、知道、這次、查」的ㄓㄔㄕ</li>
+      <li>有沒有兒化音、語調是不是平順，不像大陸播音腔</li>
+      <li>有沒有吃字、怪音、斷句奇怪</li>
+      <li>「讀音檢查」那句，下面四個字念得對不對</li>
+    </ul>
+    <div class="tablebox">
+      <table class="readings">
+        <thead><tr><th>字</th><th>台灣念法</th><th>常見念錯</th></tr></thead>
+        <tbody>
+          <tr><td>阿嬤</td><td class="zy">ㄚ ㄇㄚˊ</td><td>ㄇㄛˊ（大陸「嬤嬤」的念法）</td></tr>
+          <tr><td>星期</td><td class="zy">ㄑㄧˊ</td><td>ㄑㄧ（一聲）</td></tr>
+          <tr><td>我和妳</td><td class="zy">ㄏㄢˋ 或 ㄏㄜˊ</td><td>兩種台灣都有人說，聽自然就好</td></tr>
+          <tr><td>垃圾</td><td class="zy">ㄌㄜˋ ㄙㄜˋ</td><td>ㄌㄚ ㄐㄧ</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+
+  <section aria-labelledby="h-narr">
+    <h2 id="h-narr">旁白・{{N}} 位候選</h2>
+    <p class="note">{{NARR_NOTE}}</p>
+    <p class="note">台詞：「媽總說沒關係，可是我知道，她很想聽清楚。」「這次，換我陪她去做聽力檢查。」</p>
+    <div class="cands">{{NARR_CARDS}}</div>
+  </section>
+
+
+  <section class="result" aria-labelledby="h-res">
+    <h2 id="h-res">你的選擇</h2>
+    <label for="memo" class="note">想補充的話（例如「B 的嬤念錯」「旁白再慢一點」）</label>
+    <textarea id="memo" placeholder="可以不填"></textarea>
+    <pre id="summary">旁白：還沒選
+</pre>
+    <button type="button" id="copy">複製結果</button>
+    <p class="note" id="copy-msg" aria-live="polite"></p>
+  </section>
+</main>
+
+<script>
+(function () {
+  const summary = document.getElementById('summary');
+  const memo = document.getElementById('memo');
+  const msg = document.getElementById('copy-msg');
+  function picked(name) { const el = document.querySelector('input[name="' + name + '"]:checked'); return el ? el.value : null; }
+  function render() {
+    const n = picked('narr'), b = picked('boy'), m = memo.value.trim();
+    summary.textContent = '配音盲聽第三輪結果\n旁白：' + (n || '還沒選') + '' + (m ? '\n備註：' + m : '');
+    document.querySelectorAll('.cand').forEach(function (c) {
+      const g = c.dataset.group === 'narr' ? n : b;
+      c.classList.toggle('is-picked', g === c.dataset.label);
+    });
+  }
+  document.addEventListener('change', render);
+  memo.addEventListener('input', render);
+  document.getElementById('copy').addEventListener('click', function () {
+    const text = summary.textContent;
+    const done = function () { msg.textContent = '已複製，貼回對話就可以了。'; };
+    const fallback = function () {
+      const r = document.createRange(); r.selectNodeContents(summary);
+      const s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      msg.textContent = '已選取結果文字，請長按或按 Ctrl+C 複製。';
+    };
+    try { navigator.clipboard.writeText(text).then(done, fallback); } catch (e) { fallback(); }
+  });
+  /* 同一時間只播一段，方便比較 */
+  document.addEventListener('play', function (e) {
+    document.querySelectorAll('audio').forEach(function (a) { if (a !== e.target) a.pause(); });
+  }, true);
+  render();
+})();
+</script>

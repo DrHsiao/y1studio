@@ -1,0 +1,21 @@
+# 11-15 john：「要用的模型都搬到NVMe」→ NVMe 放在前面（同名檔案先找到這裡），HDD 留著當備援（T2V 等少用的還在 HDD）
+studio_nvme:
+  base_path: /home/john/studio/models_nvme
+  diffusion_models: diffusion_models
+  unet: diffusion_models
+  text_encoders: text_encoders
+  clip: text_encoders
+  vae: vae
+  loras: loras
+  latent_upscale_models: latent_upscale_models
+  checkpoints: checkpoints
+studio:
+  base_path: /mnt/hdd/models/video
+  checkpoints: checkpoints      # 11-28 Stable Audio 3（環境音）
+  audio_encoders: audio_encoders   # 11-23 Wan 2.2 S2V（店長開口說話）的 wav2vec2
+  diffusion_models: diffusion_models
+  unet: diffusion_models
+  text_encoders: text_encoders
+  clip: text_encoders
+  vae: vae
+  loras: loras

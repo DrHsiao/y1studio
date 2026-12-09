@@ -1,0 +1,43 @@
+# 預設全部不收：只收自己寫的程式、設定與說明（公開儲存庫）
+*
+!*/
+!.gitignore
+!*.py
+!*.sh
+!*.md
+!*.html
+!*.js
+!*.css
+!*.yaml
+!*.txt
+
+# 第三方、環境、模型（重建方式見 dr/）
+/ComfyUI/
+/venv*/
+/models_nvme/
+/tts/CosyVoice/
+/tts/BreezyVoice/
+/web/transit_map/.venv/
+/web/transit_map/osm/
+__pycache__/
+node_modules/
+
+# 私人素材與個資（只當參考、絕不公開）
+/misc/
+/models/
+/dr/snapshot/
+/web/refs_*/
+/knowledge/assets/
+/knowledge/_review*/
+**/private/
+**/assets/
+
+# 產出、紀錄、舊版備份
+*.bak*
+*.log
+*.pyc
+/series/*/_pages_*/
+/series/*/_audio_*/
+/knowledge/_review*/
+/tts/preview/
+/web/patches/
